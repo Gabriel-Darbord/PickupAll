@@ -1,5 +1,5 @@
 # Local build of PickupAll (LoneWolfYamamoto, MIT) for the ModProfiles manager.
-# Upstream source is untouched; this script only builds it and stages
+# Upstream source plus one local change (see local\README.md); this script builds it and stages
 # artifacts/package/nativePC/plugins/CSharp/PickupAll/PickupAll.dll with its
 # manifest (artifacts/package/manifest.json) and pointer (artifacts/package.json),
 # in the same shape as our own mods' packages.

@@ -1,4 +1,5 @@
-// Pickup All (PickupAll) 1.1.0
+// Pickup All (PickupAll) 1.1.0, with one local change (1.1.0-local.1, 2026-12-19, not upstream): the setting
+// PickAfterQuestComplete keeps picking up after the quest objective is done, until the return (see OnQuestComplete).
 // SharpPluginLoader 2.0.0 plugin for Monster Hunter: World Iceborne, PC, game version 15.23 (build 421810).
 //
 // Picks up, as soon as the hunter is near: glowing monster drops, tracks, gathering points and items on the ground,
@@ -98,6 +99,9 @@ namespace PickupAll
         public bool MultiplayerSkipShared { get; set; } = true;
         // true = only when the hunter's current action would let the game offer a pickup (not in the middle of an attack).
         public bool RespectPickupTiming { get; set; } = false;
+        // Local addition (1.1.0-local.1): true = keep picking up after the quest is complete (the minute before the
+        // return); false = stop at completion as upstream does. A failed, abandoned or left quest still stops it.
+        public bool PickAfterQuestComplete { get; set; } = true;
         // Shortest time between two pickups (seconds).
         public float MinSecondsBetweenPickups { get; set; } = 0.1f;
         // A point that is still switched on after this many pickups in a row is left alone for the rest of the stage.
@@ -174,7 +178,7 @@ namespace PickupAll
     {
         public string Name => "PickupAll";
         public string Author => "LoneWolfYamamoto";
-        private const string Ver = "1.1.0";
+        private const string Ver = "1.1.0-local.1";
         private const uint Build421810 = 0x66D13CB6;
         private const int NCat = 7;
 
@@ -435,7 +439,7 @@ namespace PickupAll
                 }
                 var msg = $"loaded {Ver}: on={c.Enabled}, read only={c.ReadOnly}, drops={c.PickDrops} ({c.DropRangeMeters:0.#} m), tracks={c.PickTracks} ({c.TrackRangeMeters:0.#} m), " +
                           $"gathering={c.PickGathering} ({c.GatherRangeMeters:0.#} m, all gathers {c.TakeAllGathers}), insects={c.PickInsects} ({c.InsectRangeMeters:0.#} m), height {c.MaxHeightMeters:0.#} m, " +
-                          $"skip items [{string.Join(",", c.SkipItemIds)}], solo only={c.SoloOnly} (multiplayer: every {c.MultiplayerMinSeconds:0.##} s, shared objects {(c.MultiplayerSkipShared ? "left to the team" : "taken")}), respect pickup timing={c.RespectPickupTiming}, " +
+                          $"skip items [{string.Join(",", c.SkipItemIds)}], solo only={c.SoloOnly} (multiplayer: every {c.MultiplayerMinSeconds:0.##} s, shared objects {(c.MultiplayerSkipShared ? "left to the team" : "taken")}), respect pickup timing={c.RespectPickupTiming}, after quest complete={c.PickAfterQuestComplete}, " +
                           $"auto pouch reset={c.AutoPouchReset} (every {c.AutoPouchResetSeconds:0} s at most, {c.AutoPouchResetMaxPerStage} per stage), " +
                           $"auto send materials={c.AutoSendMaterials} (every {c.AutoSendMaterialsSeconds:0} s at most, {c.AutoSendMaterialsMaxPerStage} per stage, chat {c.AutoSendMaterialsChat}, not in multiplayer), " +
                           $"dump key={(_vkDump != 0 ? c.DumpKey : "off")} (vk 0x{_vkDump:X}), entries per frame {c.EntriesPerFrame}, exe=0x{_exe:X}, " +
@@ -2348,7 +2352,7 @@ namespace PickupAll
             }
         }
 
-        public void OnQuestComplete(int questId) { try { _questEnding = true; Write($"quest complete {questId}"); } catch { } }
+        public void OnQuestComplete(int questId) { try { _questEnding = !_config.PickAfterQuestComplete; Write($"quest complete {questId}{(_questEnding ? "" : ": still picking up until the return")}"); } catch { } }
         public void OnQuestFail(int questId) { try { _questEnding = true; Write($"quest fail {questId}"); } catch { } }
         public void OnQuestAbandon(int questId) { try { _questEnding = true; Write($"quest abandon {questId}"); } catch { } }
         public void OnQuestReturn(int questId) { try { _questEnding = true; Write($"quest return {questId}"); } catch { } }

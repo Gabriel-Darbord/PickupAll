@@ -1,8 +1,11 @@
 # Local notes (not upstream)
 
 PickupAll is LoneWolfYamamoto's mod (MIT, https://github.com/LoneWolfYamamoto/PickupAll),
-cloned at upstream commit c610063 (1.1.0). The upstream files are not changed;
-our additions live on the `local` branch, in this folder only.
+cloned at upstream commit c610063 (1.1.0). Our additions live on the `local`
+branch: this folder, and one change to `Plugin.cs` (version 1.1.0-local.1,
+2026-12-19, at the user's request): the setting `PickAfterQuestComplete` (on by
+default) keeps picking up after the quest objective is done, where upstream
+stops at completion. A failed, abandoned or left quest still stops it.
 
 - Build and stage for ModProfiles: `powershell -ExecutionPolicy Bypass -File local\Build.ps1`.
   It uses HunterTools' local .NET 8 SDK and `ref\SharpPluginLoader.Core.dll`
